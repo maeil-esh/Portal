@@ -3486,11 +3486,11 @@ function makeDesignationOverlayPng(r, site, pageWidth, pageHeight){
   drawFittedText(ctx,affiliation,166,171.2,350,13,9);
   drawFittedText(ctx,r.position,166,201.2,350,13,9);
   drawFittedText(ctx,r.name,166,231.2,350,13,9);
-  // 8번 업무: 템플릿의 7번 항목(y≈596~636) 바로 아래(y≈645)에 이어 쓰고, 번호/들여쓰기·우측 한계를 템플릿(1~7번)과 맞춥니다.
+  // 8번 업무: 템플릿의 7번 항목(y≈596~636) 바로 아래에 이어 쓰고, 번호/들여쓰기·우측 한계를 템플릿(1~7번)과 맞춥니다.
   drawHangingItem(
     ctx,
     '8. 해당 작업의 안전보건 확보에 필요한 인력·장비·보호구·시설개선 등의 필요사항을 파악하여 보고하고, 개선조치가 적기에 이행될 수 있도록 확인·관리하는 업무',
-    89, 107, 645, 502, 20, 12.5, 10, 2
+    89, 107, 640.5, 502, 17.5, 12, 11, 3   // 글자 크기는 서식 1~7번과 같은 12pt 고정(3줄까지 허용, 날짜 줄과 겹치지 않는 간격)
   );
   const d=designationDateParts(r.designationDate);
   drawSpacedRight(ctx,d.y,247,699.4,4.0,12);
