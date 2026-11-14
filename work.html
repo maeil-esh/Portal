@@ -3454,6 +3454,26 @@ function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, px=12){
   }
   return y;
 }
+function drawHangingItem(ctx, text, numX, textX, y, rightX, lineHeight, startPx=12.5, minPx=10, maxLines=2){
+  const value=String(text||'').trim();
+  if(!value) return y;
+  const words=value.split(/\s+/);
+  let size=startPx, lines=[];
+  while(true){
+    setCanvasFont(ctx,size);
+    lines=[]; let line='', first=true;
+    for(const w of words){
+      const test=line?line+' '+w:w;
+      const avail=rightX-(first?numX:textX);
+      if(ctx.measureText(test).width>avail && line){ lines.push(line); line=w; first=false; } else line=test;
+    }
+    if(line) lines.push(line);
+    if(lines.length<=maxLines || size<=minPx) break;
+    size-=.5;                                   // 줄 수가 넘치면 글자를 조금 줄여서 날짜 줄과 겹치지 않게 함
+  }
+  lines.forEach((ln,i)=>ctx.fillText(ln,i===0?numX:textX,y+i*lineHeight));
+  return y+lines.length*lineHeight;
+}
 function makeDesignationOverlayPng(r, site, pageWidth, pageHeight){
   // 원본 PDF 서식은 그대로 유지하고, 입력값과 추가 업무 문구만 투명 레이어로 올립니다.
   const scale=4;
@@ -3466,14 +3486,11 @@ function makeDesignationOverlayPng(r, site, pageWidth, pageHeight){
   drawFittedText(ctx,affiliation,166,171.2,350,13,9);
   drawFittedText(ctx,r.position,166,201.2,350,13,9);
   drawFittedText(ctx,r.name,166,231.2,350,13,9);
-  drawWrappedText(
+  // 8번 업무: 템플릿의 7번 항목(y≈596~636) 바로 아래(y≈645)에 이어 쓰고, 번호/들여쓰기·우측 한계를 템플릿(1~7번)과 맞춥니다.
+  drawHangingItem(
     ctx,
     '8. 해당 작업의 안전보건 확보에 필요한 인력·장비·보호구·시설개선 등의 필요사항을 파악하여 보고하고, 개선조치가 적기에 이행될 수 있도록 확인·관리하는 업무',
-    76,
-    593,
-    492,
-    17,
-    11.2
+    89, 107, 645, 502, 20, 12.5, 10, 2
   );
   const d=designationDateParts(r.designationDate);
   drawSpacedRight(ctx,d.y,247,699.4,4.0,12);
