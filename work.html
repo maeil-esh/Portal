@@ -1764,7 +1764,33 @@ function moveRow(id, dir){
   });
 }
 
+/* ── 입력 흐름 유지: 표를 다시 그려도 커서 위치와 스크롤을 그대로 복원 ── */
+let __rtTimer=null;
+function renderTableSoon(){ clearTimeout(__rtTimer); __rtTimer=setTimeout(()=>{ __rtTimer=null; renderTable(); },0); }
+function tableCellKey(el){
+  const td=el&&el.closest?el.closest('#tableBody td'):null; const tr=td?td.closest('tr[data-id]'):null;
+  if(!td||!tr) return null;
+  return {id:tr.dataset.id, idx:[...tr.children].indexOf(td), inner:el!==td, caret:(typeof el.selectionStart==='number'?el.selectionStart:null)};
+}
+function tableScroller(){
+  let el=document.getElementById('tableBody'); el=el&&el.parentElement;
+  while(el&&el!==document.body){ const cs=getComputedStyle(el); if(/(auto|scroll)/.test(cs.overflowY+cs.overflowX)) return el; el=el.parentElement; }
+  return null;
+}
 function renderTable(){
+  const key=tableCellKey(document.activeElement), sc=tableScroller();
+  const st=sc?[sc.scrollTop,sc.scrollLeft]:null, wy=window.scrollY;
+  renderTableRaw();
+  if(sc&&st){ sc.scrollTop=st[0]; sc.scrollLeft=st[1]; }
+  if(Math.abs(window.scrollY-wy)>2) window.scrollTo(window.scrollX,wy);
+  if(!key) return;
+  const tr=document.querySelector('#tableBody tr[data-id="'+key.id+'"]'); const td=tr&&tr.children[key.idx];
+  if(!td) return;
+  const target=key.inner?td.querySelector('input,select,textarea'):td;
+  if(!target) return;
+  try{ target.focus({preventScroll:true}); if(key.caret!=null&&target.setSelectionRange) target.setSelectionRange(key.caret,key.caret); }catch(e){}
+}
+function renderTableRaw(){
   const q    = document.getElementById('searchBox').value.trim().toLowerCase();
   const dept = document.getElementById('filterDept').value;
   const rows = sd().rows;
@@ -1935,8 +1961,8 @@ function buildMasterSelectOptions(list, current, placeholder){
   ).join('');
 }
 
-function setF(id,f,v){ if(!isUnlocked()) return; const r=sd().rows.find(r=>r.id===id); if(!r)return; r[f]=f==='empno'?empnoText(v):v; r.date=today(); if(['name','empno','team','process'].includes(f))renderTable(); triggerAutoSave(); }
-function setDesignationDate(id,v){ if(!isUnlocked()) return; const r=sd().rows.find(r=>r.id===id); if(!r)return; r.designationDate=normalizeDateInput(v)||''; r.date=today(); renderTable(); triggerAutoSave(); }
+function setF(id,f,v){ if(!isUnlocked()) return; const r=sd().rows.find(r=>r.id===id); if(!r)return; r[f]=f==='empno'?empnoText(v):v; r.date=today(); if(['name','empno','team','process'].includes(f))renderTableSoon(); triggerAutoSave(); }
+function setDesignationDate(id,v){ if(!isUnlocked()) return; const r=sd().rows.find(r=>r.id===id); if(!r)return; r.designationDate=normalizeDateInput(v)||''; r.date=today(); renderTableSoon(); triggerAutoSave(); }
 function toggleCheck(id,mid){ if(!isUnlocked()){ requireAuth(()=>{ const r=sd().rows.find(r=>r.id===id); if(!r)return; r.machines[mid]=!r.machines[mid]; r.date=today(); renderTable(); triggerAutoSave(); }); return; } const r=sd().rows.find(r=>r.id===id); if(!r)return; r.machines[mid]=!r.machines[mid]; r.date=today(); renderTable(); triggerAutoSave(); }
 
 /* ════ 행 순서 변경 ════ */
@@ -3980,6 +4006,7 @@ function updateLockUI(){
    자동 동기화
 ══════════════════════════════════════════ */
 let autoSaveTimer = null;
+let saveRetryDelay = 0, saveRetryTimer = null, saveErrorNotified = false;
 let isSyncing = false;
 let saveQueued = false;
 const dirtySites = new Set();
@@ -4001,6 +4028,11 @@ function deferReload(ms){
   clearTimeout(reloadRetryTimer);
   reloadRetryTimer = setTimeout(()=>reloadAllFromGAS({manual:false}), ms || 15000);
 }
+function flushPendingSave(){
+  if(dirtySites.size>0 && !isSyncing && dataLoadedOnce){ clearTimeout(autoSaveTimer); autoSaveAll(); }
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') flushPendingSave(); });
+window.addEventListener('pagehide', flushPendingSave);
 window.addEventListener('beforeunload', e=>{
   if(dirtySites.size > 0 || isSyncing){ e.preventDefault(); e.returnValue = ''; return ''; }
 });
@@ -4036,8 +4068,8 @@ function autoSaveAll(){
   targets.forEach(s=>dirtySites.delete(s));
 
   isSyncing = true;
-  setSyncMsg('↑ 저장 중...', 'var(--blue500)');
-  beginSaveOverlay('변경사항 저장 중...', targets.length>1 ? targets.length+'개 사업장을 순서대로 저장하고 있습니다.' : targets[0]+' 데이터를 서버에 반영하고 있습니다.');
+  setSyncMsg('↑ 자동 저장 중...', 'var(--blue500)');
+  if(false) beginSaveOverlay('변경사항 저장 중...', targets.length>1 ? targets.length+'개 사업장을 순서대로 저장하고 있습니다.' : targets[0]+' 데이터를 서버에 반영하고 있습니다.');
   let idx = 0;
   let hasError = false;
   let lastError = '';
@@ -4066,10 +4098,14 @@ function autoSaveAll(){
 function onSaveDone(hasError, lastError){
   isSyncing = false;
   if(hasError){
-    setSyncMsg('● 저장 오류', 'var(--red500)');
+    saveRetryDelay = Math.min(saveRetryDelay ? saveRetryDelay*2 : 5000, 60000);
+    setSyncMsg('● 저장 실패 — '+Math.round(saveRetryDelay/1000)+'초 후 자동 재시도', 'var(--red500)');
     finishSaveOverlay(false, '저장하지 못했습니다', lastError || '잠시 후 다시 시도해 주세요.');
-    toast('❌ 저장 오류: '+(lastError||'잠시 후 다시 시도해 주세요.'),'err');
+    if(!saveErrorNotified){ toast('⚠️ 저장이 지연되고 있습니다. 자동으로 다시 시도합니다.','err'); saveErrorNotified = true; }
+    clearTimeout(saveRetryTimer);
+    saveRetryTimer = setTimeout(()=>{ autoSaveAll(); }, saveRetryDelay);
   } else {
+    saveRetryDelay = 0; saveErrorNotified = false; clearTimeout(saveRetryTimer);
     setGasOk();
     setSyncMsg('✓ 저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}), 'var(--green500)');
   }
