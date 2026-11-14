@@ -3501,7 +3501,7 @@ function makeDesignationOverlayPng(r, site, pageWidth, pageHeight){
 /* ══════════════════════════════════════════
    관리감독자 지정서 — 새 레이아웃 (A4, 전체를 직접 그려 PDF로 저장)
    · 원본 서식 위에 덧쓰던 방식에서, 비율·여백·글자 위계를 정리한 레이아웃으로 변경
-   · 문구는 기존 지정서와 동일(가독성을 위해 구두점·가운뎃점만 정리)
+   · 문구는 기존 지정서와 동일(가독성을 위해 구두점·가운뎃점만 정리) · 디자인: A안(균형형)
 ══════════════════════════════════════════ */
 const DESIG_DUTIES=[
   '사업장내 관리감독자가 지휘, 감독하는 작업과 관련된 기계·기구 또는 설비의 안전보건 점검 및 이상 유무의 확인.',
@@ -3531,87 +3531,87 @@ function dWrap(ctx,text,maxW){
 }
 function dRoundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function makeDesignationPagePng(r, site, PW, PH){
+  /* 지정서 A안(균형형): 제목 28 / 인적사항 값 13.5 / 본문 12 / 업무 목록 11.5pt */
   const SC=4, cv=document.createElement('canvas');
   cv.width=Math.round(PW*SC); cv.height=Math.round(PH*SC);
   const ctx=cv.getContext('2d'); ctx.scale(SC,SC);
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,PW,PH); ctx.textBaseline='alphabetic';
-  const INK='#111111', SUB='#6B6B6B', LINE='#D9D9D4', SOFT='#F5F5F2', MX=58, W=PW-MX*2;
+  const INK='#111111', SUB='#6B6B6B', LINE='#D6D6D0', SOFT='#F5F5F2', MX=58, W=PW-MX*2;
 
-  // 외곽선(얇은 단선) + 상단 포인트
+  // 외곽선 + 상단 포인트 + 회사명
   ctx.strokeStyle='#1A1A1A'; ctx.lineWidth=.9; dRoundRect(ctx,30,30,PW-60,PH-60,6); ctx.stroke();
   ctx.fillStyle=INK; ctx.fillRect(MX,58,34,4);
-
-  // 상단: 회사명 / 문서 구분
-  ctx.fillStyle=INK; dFont(ctx,'800',11.5); dSpacing(ctx,1.2); ctx.fillText('매일유업',MX,84); dSpacing(ctx,0);
-  ctx.fillStyle=SUB; dFont(ctx,'500',9.5); dSpacing(ctx,1.6); ctx.textAlign='right'; ctx.fillText('SUPERVISOR DESIGNATION',PW-MX,84); ctx.textAlign='left'; dSpacing(ctx,0);
+  dFont(ctx,'800',11); dSpacing(ctx,1.2); ctx.fillText('매일유업',MX,84); dSpacing(ctx,0);
   ctx.strokeStyle=LINE; ctx.lineWidth=.7; ctx.beginPath(); ctx.moveTo(MX,96); ctx.lineTo(PW-MX,96); ctx.stroke();
 
   // 제목
-  ctx.fillStyle=INK; ctx.textAlign='center'; dFont(ctx,'800',32); dSpacing(ctx,7);
-  ctx.fillText('관리감독자 지정서',PW/2+3.5,158); dSpacing(ctx,0); ctx.textAlign='left';
+  ctx.textAlign='center'; dFont(ctx,'800',28); dSpacing(ctx,6);
+  ctx.fillText('관리감독자 지정서',PW/2+3,150); dSpacing(ctx,0); ctx.textAlign='left';
 
-  // 인적사항 박스 (라벨 열 + 값 열)
+  // 인적사항
   const rows=[['소  속',[site,r.team].filter(Boolean).join(' / ')],['직  책',r.position||''],['성  명',r.name||'']];
-  const RH=38, TY=190, LW=100;
+  const RH=34, TY=178, LW=92;
   ctx.fillStyle=SOFT; dRoundRect(ctx,MX,TY,W,RH*3,8); ctx.fill();
   ctx.strokeStyle=LINE; ctx.lineWidth=.8; dRoundRect(ctx,MX,TY,W,RH*3,8); ctx.stroke();
-  ctx.fillStyle='#fff'; ctx.save(); dRoundRect(ctx,MX+LW,TY+.4,W-LW-.4,RH*3-.8,7); ctx.restore();
   rows.forEach((row,i)=>{
-    const y=TY+i*RH;
-    if(i>0){ ctx.strokeStyle=LINE; ctx.lineWidth=.7; ctx.beginPath(); ctx.moveTo(MX,y); ctx.lineTo(MX+W,y); ctx.stroke(); }
-    ctx.fillStyle=SUB; dFont(ctx,'700',11); dSpacing(ctx,2); ctx.fillText(row[0],MX+20,y+RH/2+4); dSpacing(ctx,0);
-    ctx.fillStyle=INK; let px=15; dFont(ctx,'600',px);
+    const y0=TY+i*RH;
+    if(i>0){ ctx.beginPath(); ctx.moveTo(MX,y0); ctx.lineTo(MX+W,y0); ctx.stroke(); }
+    ctx.fillStyle=SUB; dFont(ctx,'700',10); dSpacing(ctx,2); ctx.fillText(row[0],MX+20,y0+RH/2+3.5); dSpacing(ctx,0);
+    ctx.fillStyle=INK; let px=13.5; dFont(ctx,'600',px);
     while(ctx.measureText(row[1]).width>W-LW-34 && px>9){ px-=.5; dFont(ctx,'600',px); }
-    ctx.fillText(row[1],MX+LW+18,y+RH/2+5.2);
+    ctx.fillText(row[1],MX+LW+18,y0+RH/2+px*.35);
   });
   ctx.strokeStyle=LINE; ctx.lineWidth=.7; ctx.beginPath(); ctx.moveTo(MX+LW,TY); ctx.lineTo(MX+LW,TY+RH*3); ctx.stroke();
 
   // 지정 문구
-  ctx.fillStyle=INK; dFont(ctx,'500',12.5);
-  let y=TY+RH*3+34;
-  dWrap(ctx,'위 사람을 산업안전보건법 제16조 및 시행령 제15조에 의거, 사업장 안전·보건관리에 대한 업무를 수행하기 위한 관리감독자로 지정합니다.',W).forEach(ln=>{ ctx.fillText(ln,MX,y); y+=22; });
+  ctx.fillStyle=INK; dFont(ctx,'500',12);
+  let y=TY+RH*3+26;
+  dWrap(ctx,'위 사람을 산업안전보건법 제16조 및 시행령 제15조에 의거, 사업장 안전·보건관리에 대한 업무를 수행하기 위한 관리감독자로 지정합니다.',W).forEach(ln=>{ ctx.fillText(ln,MX,y); y+=21; });
 
-  // 업무 목록 — 남는 공간에 맞춰 글자 크기 자동 조정
-  y+=14;
-  ctx.fillStyle=INK; ctx.fillRect(MX,y-12,3,16);
-  dFont(ctx,'800',13.5); ctx.fillText('관리감독자 업무',MX+11,y); y+=16;
-  const bottomLimit=PH-196;                       // 날짜·서명 영역 확보
-  let fs=13.5, lh=fs*1.6, pad=10, NX=MX+26, layout;
+  // 업무 목록 제목
+  y+=6;
+  ctx.fillStyle=INK; ctx.fillRect(MX,y-11,3,13);
+  dFont(ctx,'800',13); ctx.fillText('관리감독자 업무',MX+11,y); y+=14;
+
+  // 업무 목록: 11.5pt 기본, 서명 영역과 겹치면 글자를 조금씩 줄여 맞춤
+  const NX=MX+24, signLimit=PH-52;
+  let fs=11.5, pad=6, layout, lh=fs*1.6;
   for(;;){
+    lh=fs*1.6;
     dFont(ctx,'400',fs);
     layout=DESIG_DUTIES.map(t=>{
-      const w=W-26-4; let ls=dWrap(ctx,t,w);
-      if(ls.length>1 && ls[ls.length-1].replace(/\s/g,'').length<=4) ls=dWrap(ctx,t,w*0.86);   // 마지막 줄에 한두 글자만 남는 것(고아 줄) 방지
+      const w=W-24-4; let ls=dWrap(ctx,t,w);
+      if(ls.length>1 && ls[ls.length-1].replace(/\s/g,'').length<=4) ls=dWrap(ctx,t,w*0.86);   // 한두 글자만 남는 마지막 줄 방지
       return ls;
     });
-    const total=layout.reduce((a,l)=>a+l.length*lh+pad*2,0);
-    if(y+total<=bottomLimit || fs<=9.5) break;
-    fs-=.25; lh=fs*1.58; pad=Math.max(4,pad-.2);
+    const total=layout.reduce((a,l)=>a+(l.length-1)*lh+fs+pad*2,0);
+    const dateY=Math.max(y+total+42,700);
+    if(dateY+54<=signLimit || fs<=9.5) break;
+    fs-=.25; pad=Math.max(4,pad-.15);
   }
+  ctx.strokeStyle=LINE; ctx.lineWidth=.6;
   layout.forEach((lines,i)=>{
-    const top=y;
-    ctx.strokeStyle=LINE; ctx.lineWidth=.6; ctx.beginPath(); ctx.moveTo(MX,y); ctx.lineTo(MX+W,y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(MX,y); ctx.lineTo(MX+W,y); ctx.stroke();
     y+=pad+fs;
     ctx.fillStyle=INK; dFont(ctx,'800',fs); ctx.fillText(String(i+1),MX+6,y);
     dFont(ctx,'400',fs);
-    lines.forEach((ln,k)=>{ ctx.fillText(ln,NX,y+k*lh); });
+    lines.forEach((ln,k)=>ctx.fillText(ln,NX,y+k*lh));
     y+=(lines.length-1)*lh+pad;
   });
-  ctx.strokeStyle=LINE; ctx.lineWidth=.6; ctx.beginPath(); ctx.moveTo(MX,y); ctx.lineTo(MX+W,y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(MX,y); ctx.lineTo(MX+W,y); ctx.stroke();
 
-  // 날짜
+  // 날짜 · 서명
   const d=designationDateParts(r.designationDate);
   const dateTxt=(d.y?d.y:'    ')+'년  '+(d.m?d.m:'  ')+'월  '+(d.d?d.d:'  ')+'일';
-  ctx.fillStyle=INK; ctx.textAlign='center'; dFont(ctx,'600',16); dSpacing(ctx,2);
-  ctx.fillText(dateTxt,PW/2+1,PH-146); dSpacing(ctx,0);
-
-  // 서명(대표이사) + 직인 생략
-  dFont(ctx,'800',17); dSpacing(ctx,1.5);
-  const nm='매일유업 대표이사', nw=ctx.measureText(nm).width, bx=PW/2+nw/2+10;
-  ctx.fillText(nm,PW/2-26,PH-92); dSpacing(ctx,0); ctx.textAlign='left';
-  const stampX=PW/2-26+nw/2+12, stampY=PH-116;
-  ctx.setLineDash([2.5,2.5]); ctx.strokeStyle='#9A9A94'; ctx.lineWidth=.8; dRoundRect(ctx,stampX,stampY,40,40,5); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle='#8A8A84'; dFont(ctx,'600',9.5); ctx.textAlign='center'; ctx.fillText('직 인',stampX+20,stampY+17); ctx.fillText('생 략',stampX+20,stampY+30); ctx.textAlign='left';
+  const dateY=Math.max(y+42,700), signY=dateY+54;
+  ctx.fillStyle=INK; ctx.textAlign='center'; dFont(ctx,'600',14); dSpacing(ctx,2);
+  ctx.fillText(dateTxt,PW/2+1,dateY); dSpacing(ctx,0);
+  dFont(ctx,'800',15); dSpacing(ctx,1.5);
+  const nm='매일유업 대표이사', nw=ctx.measureText(nm).width, cx=PW/2-26;
+  ctx.fillText(nm,cx,signY); dSpacing(ctx,0); ctx.textAlign='left';
+  const sx=cx+nw/2+12, sy=signY-24;
+  ctx.setLineDash([2.5,2.5]); ctx.strokeStyle='#9A9A94'; ctx.lineWidth=.8; dRoundRect(ctx,sx,sy,40,40,5); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#8A8A84'; dFont(ctx,'600',9.5); ctx.textAlign='center'; ctx.fillText('직 인',sx+20,sy+17); ctx.fillText('생 략',sx+20,sy+30); ctx.textAlign='left';
   return cv.toDataURL('image/png');
 }
 async function createDesignationPdfBlob(r,site){
