@@ -80,9 +80,22 @@ select.inp:disabled{background-color:var(--sf);color:var(--tx3)}
 .acttl,.agn{color:var(--tx)}.lpm b{color:var(--tx)}
 :focus-visible{outline:2px solid var(--bl);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* 접근 비밀번호 화면 */
+#gate#gate{background:var(--bg)}
+#gate .gbox{background:var(--w);border:1px solid var(--bd2);box-shadow:none;border-radius:20px}
+#gate .glogo{background:var(--bl);color:var(--on)}
+#gate .gt{display:block;padding:0;border:0;background:none;border-radius:0;box-shadow:none;cursor:default;text-align:center;color:var(--tx)}
+#gate .gs{color:var(--tx2)}#gate .gs b{color:var(--tx)}#gate .gn{color:var(--tx3)}
+#gate #gpw{background:var(--sf);border:1.5px solid var(--bd2);color:var(--tx);border-radius:12px}
+#gate #gpw:focus{border-color:var(--bl);box-shadow:0 0 0 3px var(--bll)}
+#gate .ge{color:var(--rd)}
+#gate #gbtn{background:var(--bl);color:var(--on);border-radius:12px}
 </style>
 </head>
 <body>
+<div id="gate"><div class="gbox"><div class="glogo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div class="gt">JSA 위험성평가</div><div class="gs">승인된 사용자만 이용할 수 있는 시스템입니다.<br>접근 비밀번호는 <b>산업안전팀 관리자에게 요청하여 수령</b>한 뒤 입력하세요.</div><input id="gpw" type="password" autocomplete="off" placeholder="접근 비밀번호" maxlength="64" onkeydown="if(event.key==='Enter')gateGo()"><div class="ge" id="gerr"></div><button id="gbtn" onclick="gateGo()">확인</button><div class="gn">비밀번호는 타인과 공유하지 마세요. 반복 오류 시 접속이 일시 제한됩니다.</div></div></div>
+<style>#gate{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#0b2545,#13315c);display:flex;align-items:center;justify-content:center;padding:24px}#gate[hidden]{display:none}.gbox{width:100%;max-width:340px;background:#fff;border-radius:18px;padding:30px 24px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}.glogo{width:54px;height:54px;border-radius:50%;background:#e8f0fb;color:#1059a0;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}.glogo .i{width:26px;height:26px}.gt{font-size:18px;font-weight:900;color:#0d1f2d}.gs{font-size:12.5px;color:#4a6278;margin:6px 0 16px;line-height:1.6}.gs b{color:#0d1f2d}.gn{font-size:11px;color:#94a3b8;margin-top:12px;line-height:1.5}#gpw{width:100%;padding:13px 14px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:16px;text-align:center;letter-spacing:2px;font-family:inherit}#gpw:focus{outline:none;border-color:#1059a0}.ge{min-height:18px;font-size:12px;color:#c0392b;margin:8px 0 6px;font-weight:700}#gbtn{width:100%;padding:13px;border:0;border-radius:10px;background:#1059a0;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}#gbtn:disabled{opacity:.6}</style>
+
 <div class="lo" id="lo"><div class="spw"><div class="sp"></div><div class="sp2"></div></div><div class="lotx">AI 위험성 분석 중</div><div class="lst" id="lst">작업조건 분석 중...</div><div class="lpg" id="lpg"><div class="lpb"><i id="lpf"></i></div><div class="lpm"><b id="lpp">0%</b><span id="lpt"></span></div><div class="lph">예상 진행률입니다. 화면을 닫지 말고 기다려 주세요.</div></div></div>
 <div class="toast" id="toast"></div>
 <div class="hd">
@@ -378,12 +391,15 @@ select.inp:disabled{background-color:var(--sf);color:var(--tx3)}
 </div>
 <script>
 "use strict";
+const GUARDED = { getConfig: 1, generateJSA: 1, stdList: 1, stdOpen: 1, renderResult: 1, exportHtml: 1 };
+let ATK = ""; try { ATK = localStorage.getItem("jsa_atk") || ""; } catch (e) { }
 const run = (fn, ...a) => new Promise((res, rej) => {
 if (typeof google === "undefined" || !google.script || !google.script.run) {
 rej(new Error("웹앱 주소로 접속하세요"));
 return;
 }
-google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e instanceof Error ? e : new Error(String(e))))[fn](...a);
+if (GUARDED[fn]) a.push(ATK);
+google.script.run.withSuccessHandler(res).withFailureHandler(e => { const er = e instanceof Error ? e : new Error(String(e)); if (/접근 인증이 필요/.test(er.message) && window.gateShow) gateShow(); rej(er); })[fn](...a);
 });
 const $ = id => document.getElementById(id);
 const ICONS={"edit": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M8 17v-6\"/><path d=\"M13 17V7\"/><path d=\"M18 17v-4\"/>", "archive": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>", "book": "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2Z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7Z\"/>", "shield": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z\"/><path d=\"m9 12 2 2 4-4\"/>", "sliders": "<path d=\"M3 6h9\"/><path d=\"M16 6h5\"/><circle cx=\"14\" cy=\"6\" r=\"2\"/><path d=\"M3 12h3\"/><path d=\"M10 12h11\"/><circle cx=\"8\" cy=\"12\" r=\"2\"/><path d=\"M3 18h12\"/><path d=\"M19 18h2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/>", "factory": "<path d=\"M2 20V9l6 4V9l6 4V5h4a2 2 0 0 1 2 2v13Z\"/><path d=\"M2 20h20\"/><path d=\"M8 17h1\"/><path d=\"M13 17h1\"/><path d=\"M18 17h1\"/>", "folder": "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\"/>", "clip": "<rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M9 12h6\"/><path d=\"M9 16h4\"/>", "gauge": "<path d=\"M12 14l4-4\"/><path d=\"M3.3 17a10 10 0 1 1 17.4 0\"/>", "zap": "<path d=\"M13 2 3 14h9l-1 8 10-12h-9Z\"/>", "alert": "<path d=\"m10.3 3.9-8.2 14A2 2 0 0 0 3.8 21h16.4a2 2 0 0 0 1.7-3.1l-8.2-14a2 2 0 0 0-3.4 0Z\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>", "file": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z\"/><path d=\"M14 2v6h6\"/><path d=\"M9 13h6\"/><path d=\"M9 17h6\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.9\"/><path d=\"M16 3.1a4 4 0 0 1 0 7.8\"/>", "pin": "<path d=\"M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "cal": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8.5 12 2.5 2.5 4.5-5\"/>", "print": "<path d=\"M6 9V2h12v7\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\"/>", "hat": "<path d=\"M2 18h20\"/><path d=\"M4 18a8 8 0 0 1 16 0\"/><path d=\"M12 6v4\"/>", "building": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"1\"/><path d=\"M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1\"/><path d=\"M10 21v-3h4v3\"/>", "list": "<path d=\"M9 6h11M9 12h11M9 18h11\"/><path d=\"M4 6h.01M4 12h.01M4 18h.01\"/>"};
@@ -1072,7 +1088,50 @@ buildGuide();
 addEval();
 $("evalDate").value = today();
 RA();
-run("getConfig").then(applyConfig).catch(e => toast("설정 로드 실패: " + errMsg(e), "err"));</script>
+function gateShow() { ATK = ""; try { localStorage.removeItem("jsa_atk"); } catch (e) { } $("gate").hidden = false; setTimeout(() => $("gpw").focus(), 50); }
+function bootApp() { $("gate").hidden = true; run("getConfig").then(applyConfig).catch(e => { if (!/접근 인증/.test(e.message)) toast("설정 로드 실패: " + errMsg(e), "err"); }); }
+async function gateGo() {
+const pw = $("gpw").value; if (!pw) { $("gerr").textContent = "비밀번호를 입력하세요"; return; }
+$("gbtn").disabled = true; $("gerr").textContent = "";
+try { ATK = await run("accessLogin", pw); try { localStorage.setItem("jsa_atk", ATK); } catch (e) { } $("gpw").value = ""; bootApp(); }
+catch (e) { $("gerr").textContent = errMsg(e); $("gpw").select(); }
+finally { $("gbtn").disabled = false; }
+}
+(async function () {
+try { if (ATK && await run("accessCheck", ATK)) { bootApp(); return; } } catch (e) { }
+gateShow();
+})();
+/* ── 개발자도구 차단 (일반 사용자·일반 개발자용 억제 장치) ──
+   ⚠ 보안의 본체는 서버 검증입니다(비밀번호·API Key는 화면에 없음). 이 블록은 열람 시도를 어렵게 하는 보조 장치이며
+     디버깅이 필요하면 DEVLOCK 을 false 로 바꾸세요. */
+const DEVLOCK = true;
+(function () {
+if (!DEVLOCK) return;
+const isTxt = t => t && /^(INPUT|TEXTAREA)$/.test(t.tagName);
+document.addEventListener("contextmenu", e => { if (!isTxt(e.target)) e.preventDefault(); }, true);
+document.addEventListener("keydown", e => {
+const k = (e.key || "").toLowerCase(), c = e.ctrlKey || e.metaKey;
+if (e.key === "F12" || (c && e.shiftKey && "ijck".includes(k)) || (c && k === "u") || (e.metaKey && e.altKey && "iju".includes(k))) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+let locked = false;
+function lock() {
+if (locked) return; locked = true;
+try { localStorage.removeItem("jsa_atk"); } catch (e) { }
+ATK = "";
+const d = document.createElement("div");
+d.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#0b2545;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:700 16px/1.7 'Noto Sans KR',sans-serif";
+d.textContent = "개발자 도구가 감지되어 화면을 보호합니다. 개발자 도구를 닫고 페이지를 새로고침하세요.";
+document.body.appendChild(d);
+try { document.getElementById("gate").hidden = true; } catch (e) { }
+}
+setInterval(function () {
+if (document.hidden || locked) return;
+const t = performance.now();
+(function () { debugger; })();
+if (performance.now() - t > 120) lock();
+}, 1500);
+})();
+</script>
 <script>
 document.getElementById('theme-tg').addEventListener('click',function(){var r=document.documentElement,n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('yess-theme',n)}catch(e){}});
 </script>
