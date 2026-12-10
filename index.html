@@ -79,7 +79,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .card.wide{grid-column:span 6;grid-row:auto}
 .card:nth-child(n){animation-delay:calc(var(--i,0)*60ms)}
 .card:nth-child(1){--i:1}.card:nth-child(2){--i:2}.card:nth-child(3){--i:3}.card:nth-child(4){--i:4}.card:nth-child(5){--i:5}.card:nth-child(6){--i:6}
-.card:nth-child(7){--i:7}.card:nth-child(8){--i:8}.card:nth-child(9){--i:9}.card:nth-child(10){--i:10}.card:nth-child(11){--i:11}.card:nth-child(12){--i:12}
+.card:nth-child(7){--i:7}.card:nth-child(8){--i:8}.card:nth-child(9){--i:9}.card:nth-child(10){--i:10}.card:nth-child(11){--i:11}.card:nth-child(12){--i:12}.card:nth-child(13){--i:13}
 
 .card-top{display:flex;align-items:center;justify-content:space-between}
 .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--fg)}
@@ -158,7 +158,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     <h1>지능형 안전보건<br><span class="hl">업무지원 시스템</span></h1>
     <div class="hero-meta">
       <span><b>매일유업</b> · Environment · Safety · Health</span>
-      <span class="count"><i></i>12 Services Active</span>
+      <span class="count"><i></i>13 Services Active</span>
     </div>
   </header>
 
@@ -317,6 +317,18 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       <div class="card-foot"><span class="status"><i></i>운영 중</span><svg class="go" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></div>
     </a>
 
+    <a class="card wide" href="https://script.google.com/macros/s/AKfycbw1mALt1ex9P_mUCvVq9-Pmvfw8MCWnCPHmI2ANlwzVF9D8rS1cmFtHQxJ4LOaK32HP/exec" target="_blank" rel="noopener">
+      <div class="card-top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2 4 14h7l-1 8 9-12h-7z"/>
+        </svg></span><span class="no">13</span></div>
+      <div class="card-body">
+        <span class="tag">Electrical Work Plan</span>
+        <h2>전기작업계획서<br>작성 지원</h2>
+        <p>설비 7종 × 작업 6종, 42개 표준 케이스로 전기작업계획서를 작성합니다. 자체·도급(외주) 작업 구분과 Word·PDF 출력을 지원합니다.</p>
+      </div>
+      <div class="card-foot"><span class="status"><i></i>운영 중</span><svg class="go" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></div>
+    </a>
+
   </main>
 
   <footer class="footer">
@@ -329,20 +341,21 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     inner:      document.getElementById('tk-inner'),
     timeEl:     document.getElementById('tk-time'),
     refreshBtn: document.getElementById('tk-refresh-btn'),
+    // GAS 뉴스 API (Code.gs 배포 후 /exec 주소로 교체)
+    api: 'https://script.google.com/macros/s/AKfycbwDKnUJn4gv43Tnk_jPzSn2o4UCoS-pj-WtBElzaiA2Yiu0IWZlnncJXYi0Zyc6nSY7/exec',
+    // API 장애 시 예비: 브라우저에서 직접 불러올 수 있는 피드만
     feeds: [
-      { url: 'https://api.rss2json.com/v1/api.json?count=10&rss_url=' + encodeURIComponent('https://www.moel.go.kr/news/enews/report/rss.do'),        cat: '노동부',   cls: 'bd-moel'  },
-      { url: 'https://api.rss2json.com/v1/api.json?count=10&rss_url=' + encodeURIComponent('https://www.kosha.or.kr/kosha/data/rssCenter.do?gubun=A'), cat: 'KOSHA',   cls: 'bd-kosha' },
-      { url: 'https://api.rss2json.com/v1/api.json?count=10&rss_url=' + encodeURIComponent('http://www.anjunj.com/rss/allArticle.xml'),               cat: '안전저널', cls: 'bd-news'  },
-      { url: 'https://api.rss2json.com/v1/api.json?count=10&rss_url=' + encodeURIComponent('https://www.me.go.kr/home/web/rss/rss.do?menuId=10257'),  cat: '환경부',   cls: 'bd-env'   },
-      { url: 'https://api.rss2json.com/v1/api.json?count=10&rss_url=' + encodeURIComponent('https://www.law.go.kr/LSW/rss/rssBoardList.do?bbsId=1'),  cat: '법령',     cls: 'bd-rule'  },
-      { url: 'https://api.rss2json.com/v1/api.json?count=10&rss_url=' + encodeURIComponent('https://www.kosha.or.kr/kosha/data/rssCenter.do?gubun=B'), cat: 'KOSHA',   cls: 'bd-kosha' },
+      { url: 'https://api.rss2json.com/v1/api.json?count=10&rss_url=' + encodeURIComponent('http://www.anjunj.com/rss/allArticle.xml'), cat: '안전저널', cls: 'bd-news' },
     ],
     updateTime() {
       const n = new Date();
       this.timeEl.textContent = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0') + ' 기준';
     },
+    esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
     buildItem(cat, cls, text, link) {
-      const inner = link ? `<a href="${link}" target="_blank" rel="noopener">${text}</a>` : text;
+      text = this.esc(text); cat = this.esc(cat); cls = this.esc(cls);
+      const safe = /^https?:\/\//i.test(link || '') ? this.esc(link) : '';
+      const inner = safe ? `<a href="${safe}" target="_blank" rel="noopener">${text}</a>` : text;
       return `<span class="tk-item"><span class="tk-badge ${cls}">${cat}</span>${inner}</span><span class="tk-dot"></span>`;
     },
     render(items) {
@@ -378,16 +391,27 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       } catch { return []; }
     },
     fallback: [
-      { cat: '노동부',   cls: 'bd-moel',  text: '고용노동부 산업안전보건 정책 · 보도자료',          link: 'https://www.moel.go.kr/news/enews/report/enewsView.do' },
+      { cat: '노동부',   cls: 'bd-moel',  text: '고용노동부 산업안전보건 정책 · 보도자료',          link: 'https://www.moel.go.kr/news/enews/report/enewsList.do' },
       { cat: 'KOSHA',   cls: 'bd-kosha', text: '안전보건공단 공지사항 · 안전보건 자료실',          link: 'https://www.kosha.or.kr/kosha/data/notice.do' },
       { cat: '안전저널', cls: 'bd-news',  text: '안전저널 최신 산업재해 · 안전보건 뉴스',          link: 'http://www.anjunj.com' },
-      { cat: '환경부',   cls: 'bd-env',   text: '환경부 화학물질 · 환경안전 최신 공지',            link: 'https://www.me.go.kr/home/web/main.do' },
+      { cat: '기후부',   cls: 'bd-env',   text: '기후에너지환경부 화학물질 · 환경안전 최신 공지',    link: 'https://www.me.go.kr/home/web/main.do' },
       { cat: '법령',     cls: 'bd-rule',  text: '국가법령정보센터 산업안전보건법 · 중대재해처벌법', link: 'https://www.law.go.kr' },
     ],
+    async fetchApi() {
+      try {
+        const res = await fetch(this.api, { signal: AbortSignal.timeout(15000), cache: 'no-store' });
+        if (!res.ok) return [];
+        const data = await res.json();
+        if (!Array.isArray(data.items)) return [];
+        return data.items.map(i => ({ cat: i.cat, cls: i.cls, text: i.text, link: i.link, date: i.date ? new Date(i.date) : null }));
+      } catch { return []; }
+    },
     async fetchAll() {
-      const results = await Promise.allSettled(this.feeds.map(f => this.fetchFeed(f)));
-      const items   = results.filter(r => r.status === 'fulfilled').flatMap(r => r.value);
-      items.sort((a,b) => { if(!a.date&&!b.date)return 0; if(!a.date)return 1; if(!b.date)return -1; return b.date-a.date; });
+      let items = await this.fetchApi();                       // 출처별로 섞인 순서 그대로 사용
+      if (!items.length) {
+        const results = await Promise.allSettled(this.feeds.map(f => this.fetchFeed(f)));
+        items = results.filter(r => r.status === 'fulfilled').flatMap(r => r.value);
+      }
       this.render(items.length ? items : this.fallback);
     },
     refresh() {
